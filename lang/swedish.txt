@@ -17,8 +17,7 @@ STR_DELIVER_CARGO :{}{}Leverera {CARGO_LIST} för att få den här orten att vä
 STR_FUND_BUILDINGS :{}{}Bekosta nya byggnader för att få den här orten att växa
 STR_NULL :
 STR_CONCAT_2 :{STRING}{STRING}
-STR_CONCAT_3 :{STRING1}{STRING1}{STRING1}
-STR_CONCAT_4 :{STRING}{STRING1}{STRING1}{STRING}
+STR_CONCAT_4 :{STRING}{STRING}{STRING}{STRING}
 STR_DIVIDEND :{COMPANY} har i år betalat rekordbeloppet {CURRENCY_LONG} till sina aktieägare från en utdelning på {NUM}%. Städer ser fram emot extra investeringar.
 STR_TAX_DOWN :Bolagsskatteintäkterna minskade med {NUM}% från förra året.{}{}Regeringen ryktas planera nedskärningar av regionala utvecklingsmedel.
 STR_TAX_UP :Statlig skattevinst! Bolagsskatteintäkterna ökade med {COMMA}% från förra året.{}{}Nya investeringar inom offentliga sektorn och regionala utvecklingsmedel tillkännages.

@@ -1,3 +1,11 @@
+v27:
+
+- Fix string concatenation template warning
+
+v24-26:
+
+- Improvements to calendar year vs. wallclock handling
+
 v23:
 
 - Fix towns not growing after save/load cycles (particularly on large maps)
