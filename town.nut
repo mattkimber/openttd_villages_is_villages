@@ -24,11 +24,11 @@ class Town
   cargo_helper = null;
 
 
-  constructor(town_id, cargo_class) {
+  constructor(town_id, cargo_class, cargo_helper) {
     this.id = town_id;
     this.is_city = GSTown.IsCity(this.id);
     this.cargoes = cargo_class;
-    this.cargo_helper = CargoHelper();
+    this.cargo_helper = cargo_helper;
   }
 
   function Initialise() {
@@ -93,7 +93,7 @@ class Town
     return (this.max_population > this.current_population);
   }
 
-  function GetShortfall(cargo_type, config_setting)
+  function GetShortfall(cargo_types, config_setting)
   {
     local cargo_needed = GSController.GetSetting(config_setting);
 
@@ -102,14 +102,18 @@ class Town
       return 0;
     }
 
-    local cargo_transported = GSTown.GetLastMonthTransportedPercentage(this.id, cargo_type);
+    local cargo_transported = 0;
+    local production = 0;
+
+    foreach(cargo_type in cargo_types) {
+      cargo_transported += GSTown.GetLastMonthTransportedPercentage(this.id, cargo_type);
+      production += GSTown.GetLastMonthProduction(this.id, cargo_type);
+    }
 
     if(cargo_transported >= cargo_needed)
     {
       return 0;
     }
-
-    local production = GSTown.GetLastMonthProduction(this.id, cargo_type);
 
     return ((cargo_needed - cargo_transported) * production) / 100;
   }
@@ -119,8 +123,8 @@ class Town
     this.last_passenger_shortfall = this.passenger_shortfall;
     this.last_mail_shortfall = this.mail_shortfall;
 
-    this.passenger_shortfall = this.GetShortfall(this.cargo_helper.GetPAXCargo(), "min_pax_transported");
-    this.mail_shortfall = this.GetShortfall(this.cargo_helper.GetMailCargo(), "min_mail_transported");
+    this.passenger_shortfall = this.GetShortfall(this.cargo_helper.GetPAXCargoes(), "min_pax_transported");
+    this.mail_shortfall = this.GetShortfall(this.cargo_helper.GetMailCargoes(), "min_mail_transported");
 
     return (this.passenger_shortfall <= 0 && this.mail_shortfall <= 0);
   }

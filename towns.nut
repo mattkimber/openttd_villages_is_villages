@@ -14,10 +14,12 @@ class Towns
   max_population = 0;
   max_city_population = 0;
   start_date = -1;
+  cargo_helper = null;
 
   constructor(cargo_class)
   {
     this.cargoes = cargo_class;
+    this.cargo_helper = CargoHelper();
   }
 
   function Count()
@@ -89,7 +91,7 @@ class Towns
     {
       i++;
 
-      local town = Town(t.id, this.cargoes);
+      local town = Town(t.id, this.cargoes, this.cargo_helper);
       town.InitialiseWithSize(t.max_population);
       this.town_list.append(town);
       this.handled_towns[t.id] <- true;
@@ -108,7 +110,7 @@ class Towns
   {
     if(town_id in this.handled_towns) return;
 
-    local town = Town(town_id, this.cargoes);
+    local town = Town(town_id, this.cargoes, this.cargo_helper);
     town.Initialise();
     this.town_list.append(town);
     this.handled_towns[town_id] <- true;

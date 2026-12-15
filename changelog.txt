@@ -1,3 +1,7 @@
+v28:
+
+- Fix ECS only using tourists to count town cargo
+
 v27:
 
 - Fix string concatenation template warning
