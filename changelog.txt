@@ -1,3 +1,7 @@
+v29:
+
+- Better fix for ECS multiple cargo issue
+
 v28:
 
 - Fix ECS only using tourists to count town cargo

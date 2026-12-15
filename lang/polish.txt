@@ -17,7 +17,9 @@ STR_DELIVER_CARGO :{}{}Dostarcz {CARGO_LIST}, aby to miasto się rozwijało
 STR_FUND_BUILDINGS :{}{}Ufunduj budynki, aby to miasto się rozwijało
 STR_NULL :
 STR_CONCAT_2 :{STRING}{STRING}
+STR_CONCAT_3 :{STRING}{STRING}{STRING}
 STR_CONCAT_4 :{STRING}{STRING}{STRING}{STRING}
+STR_CONCAT_4b :{STRING}{STRING}{STRING}{STRING}
 STR_DIVIDEND :{COMPANY} wypłaciła w tym roku swoim akcjonariuszom rekordową kwotę {CURRENCY_LONG} z {NUM}% dywidendy. Miasta oczekują dodatkowych inwestycji.
 STR_TAX_DOWN :Wpływy z podatków od przedsiębiorstw spadły o {NUM}% w porównaniu z zeszłym rokiem.{}{}Mówi się, że rząd planuje cięcia w funduszach rozwoju regionalnego.
 STR_TAX_UP :Gratka podatkowa! Wpływy z podatku od osób prawnych wzrosły o {COMMA}% w porównaniu z zeszłym rokiem.{}{}Ogłoszono nowe inwestycje w usługi publiczne i fundusze rozwoju regionalnego.

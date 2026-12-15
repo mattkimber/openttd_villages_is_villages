@@ -17,7 +17,9 @@ STR_DELIVER_CARGO :{}{}Deliver {CARGO_LIST} to make this town grow
 STR_FUND_BUILDINGS :{}{}Fund buildings to make this town grow
 STR_NULL :
 STR_CONCAT_2 :{STRING}{STRING}
+STR_CONCAT_3 :{STRING}{STRING1}{STRING1}
 STR_CONCAT_4 :{STRING}{STRING1}{STRING1}{STRING}
+STR_CONCAT_4b :{STRING}{STRING1}{STRING1}{STRING1}
 STR_DIVIDEND :{COMPANY} has paid a record {CURRENCY_LONG} to its shareholders this year from a {NUM}% dividend. Cities look forward to extra investment.
 STR_TAX_DOWN :Corporation tax receipts down {NUM}% from last year.{}{}Government rumoured to be planning cuts to regional development funds.
 STR_TAX_UP :Tax windfall! Corporation tax receipts are up {COMMA}% from last year.{}{}New investment in public services and regional development funds announced.

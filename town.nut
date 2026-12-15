@@ -102,20 +102,23 @@ class Town
       return 0;
     }
 
-    local cargo_transported = 0;
-    local production = 0;
+    local total_produced = 0;
+    local total_transported = 0;
 
     foreach(cargo_type in cargo_types) {
-      cargo_transported += GSTown.GetLastMonthTransportedPercentage(this.id, cargo_type);
-      production += GSTown.GetLastMonthProduction(this.id, cargo_type);
+      local produced = GSTown.GetLastMonthProduction(this.id, cargo_type);
+      local cargo_transported = GSTown.GetLastMonthTransportedPercentage(this.id, cargo_type);
+     
+      total_transported += ((cargo_transported * produced) / 100);
+      total_produced += produced;
     }
 
-    if(cargo_transported >= cargo_needed)
-    {
+    cargo_needed = (cargo_needed * total_produced) / 100;
+    if(total_transported >= cargo_needed) {
       return 0;
     }
 
-    return ((cargo_needed - cargo_transported) * production) / 100;
+     return cargo_needed - total_transported;
   }
 
   function CanGrowOnPassengerAndMail()
@@ -242,39 +245,37 @@ class Town
       local passenger_text = this.passenger_shortfall > 0 ? GSText(GSText.STR_PASSENGER_SHORTFALL, this.passenger_shortfall) : GSText(GSText.STR_PASSENGER_OK, this.passenger_shortfall);
       local mail_text = this.mail_shortfall > 0 ? GSText(GSText.STR_MAIL_SHORTFALL, this.mail_shortfall) : GSText(GSText.STR_MAIL_OK, this.mail_shortfall);
 
-      local advice_text = this.GetTownGrowthAdviceString(world_can_grow, max_city_population);
-
-      GSTown.SetText(this.id, GSText(GSText.STR_CONCAT_4, prospect_text, passenger_text, mail_text, advice_text));
+      GSTown.SetText(this.id, GetTownGrowthAdviceString(world_can_grow, max_city_population, prospect_text, passenger_text, mail_text));
     }
   }
 
-  function GetTownGrowthAdviceString(world_can_grow, max_city_population)
+  function GetTownGrowthAdviceString(world_can_grow, max_city_population, prospect_text, passenger_text, mail_text)
   {
     if(!world_can_grow && !this.is_city && GSController.GetSetting("manage_economy")) {
-      return GSText(GSText.STR_PAY_TAX);
+      return GSText(GSText.STR_CONCAT_4, prospect_text, passenger_text, mail_text, GSText(GSText.STR_PAY_TAX));
     }
 
     if(this.is_city && this.current_population >= max_city_population && GSController.GetSetting("manage_economy")) {
-      return GSText(GSText.STR_PAY_DIVIDEND);
+      return GSText(GSText.STR_CONCAT_4, prospect_text, passenger_text, mail_text, GSText(GSText.STR_PAY_DIVIDEND));
     }
 
     if(this.passenger_shortfall > 0) {
-      return GSText(GSText.STR_DELIVER_PASSENGERS);
+      return GSText(GSText.STR_CONCAT_4, prospect_text, passenger_text, mail_text, GSText(GSText.STR_DELIVER_PASSENGERS));
     }
 
     if(this.mail_shortfall > 0) {
-      return GSText(GSText.STR_DELIVER_MAIL);
+      return GSText(GSText.STR_CONCAT_4, prospect_text, passenger_text, mail_text, GSText(GSText.STR_DELIVER_MAIL));
     }
 
     if(this.last_growth_prospect > 0 || this.is_city) {
-      return GSText(GSText.STR_NULL);
+      return GSText(GSText.STR_CONCAT_3, prospect_text, passenger_text, mail_text, GSText(GSText.STR_NULL));
     }
 
     if(this.most_needed_cargo != 0) {
-      return GSText(GSText.STR_DELIVER_CARGO, 1 << this.most_needed_cargo);
+      return GSText(GSText.STR_CONCAT_4b, prospect_text, passenger_text, mail_text, GSText(GSText.STR_DELIVER_CARGO, 1 << this.most_needed_cargo));
     }
 
-    return GSText(GSText.STR_FUND_BUILDINGS);
+    return GSText(GSText.STR_CONCAT_4, prospect_text, passenger_text, mail_text, GSText(GSText.STR_FUND_BUILDINGS));
   }
 
   // TODO: find a nicer, less boilerplatey way of doing this
