@@ -1,5 +1,5 @@
-SELF_VERSION <- 29;
-SELF_DATE <- "2026-12-15";
+SELF_VERSION <- 30;
+SELF_DATE <- "2026-12-24";
 
 class VillagesIsVillages extends GSInfo {
   function GetAuthor()	      { return "Timberwolf"; }
@@ -313,7 +313,31 @@ class VillagesIsVillages extends GSInfo {
       hard_value = 0,
       custom_value = 0,
       flags = CONFIG_BOOLEAN
-    });          
+    });
+    AddSetting({
+      name = "max_ship_income",
+      description = "Maximum ship profit % before penalties",
+      easy_value = 75,
+      medium_value = 50,
+      hard_value = 25,
+      custom_value = 25,
+      flags = CONFIG_INGAME,
+      min_value = 5,
+      max_value = 100,
+      step_size = 5
+    });    
+    AddSetting({
+      name = "max_aircraft_income",
+      description = "Maximum aircraft profit % before penalties",
+      easy_value = 75,
+      medium_value = 50,
+      hard_value = 25,
+      custom_value = 25,
+      flags = CONFIG_INGAME,
+      min_value = 5,
+      max_value = 100,
+      step_size = 5
+    });     
   }
 }
 

@@ -13,14 +13,31 @@ class Company
     current_story_page = null;
     current_story_page_year = null;
 
-    constructor(id, bank_bal, loan, dividend_rate, current_story_page, current_story_page_year)
+    vehicle_profit = null;
+    total_vehicle_profit = 0;
+    last_income_process_year = 0;
+
+    ship_punishment_stage = 0;
+    aircraft_punishment_stage = 0;
+
+    constructor(id, bank_bal, loan, dividend_rate, current_story_page, current_story_page_year,
+                    ship_punishment_stage, aircraft_punishment_stage)
     {
         this.bank_bal_last_year = bank_bal;
         this.loan_last_year = loan;
         this.id = id;
         this.current_dividend_rate = dividend_rate;
-        this.current_story_page = current_story_page,
-        this.current_story_page_year = current_story_page_year
+        this.current_story_page = current_story_page;
+        this.current_story_page_year = current_story_page_year;
+        this.ship_punishment_stage = ship_punishment_stage;
+        this.aircraft_punishment_stage = aircraft_punishment_stage;
+
+        this.vehicle_profit = {
+            [GSVehicle.VT_RAIL] = 0,
+            [GSVehicle.VT_ROAD] = 0,
+            [GSVehicle.VT_WATER] = 0,
+            [GSVehicle.VT_AIR] = 0
+        };
     }
 
     function GetSaveData()
@@ -31,7 +48,9 @@ class Company
             dividend_rate = this.current_dividend_rate, 
             id = this.id 
             current_story_page = this.current_story_page,
-            current_story_page_year = this.current_story_page_year
+            current_story_page_year = this.current_story_page_year,
+            ship_punishment_stage = this.ship_punishment_stage,
+            aircraft_punishment_stage = this.aircraft_punishment_stage
         };
     }
 
@@ -59,6 +78,7 @@ class Company
     {
         local mode = GSCompanyMode(id);
         return GSCompany.GetLoanAmount();
+        mode = null;
     }
 
     function ApplyInfrastructureCost()
@@ -79,6 +99,302 @@ class Company
         local infrastructure_addon = pow(infrastructure_cost, GSController.GetSetting("infrastructure_cost_exponent").tofloat() / 100) - infrastructure_cost;
 
         GSCompany.ChangeBankBalance(this.id, -infrastructure_addon.tointeger(), GSCompany.EXPENSES_PROPERTY, GSMap.TILE_INVALID);
+    }
+
+    function GetIncomeByTransportType()
+    {
+        if(GSDate.GetYear(GSDate.GetCurrentDate()) == this.last_income_process_year) {
+            return;
+        }
+
+        local vehicle_types = [GSVehicle.VT_RAIL, GSVehicle.VT_ROAD, GSVehicle.VT_WATER, GSVehicle.VT_AIR];
+        local mode = GSCompanyMode(id);
+
+        this.total_vehicle_profit = 0;
+
+        foreach(vehicle_type in vehicle_types) {
+            local vehicle_list = GSVehicleList();
+            vehicle_list.Valuate(GSVehicle.GetVehicleType);
+            vehicle_list.KeepValue(vehicle_type);
+
+            vehicle_list.Valuate(GSVehicle.GetProfitLastYear);
+
+            this.vehicle_profit[vehicle_type] = 0;
+            foreach(item, value in vehicle_list) {
+                this.vehicle_profit[vehicle_type] += value;
+            }
+
+            this.total_vehicle_profit += this.vehicle_profit[vehicle_type];
+        }
+
+        mode = null;
+        last_income_process_year = GSDate.GetYear(GSDate.GetCurrentDate());
+    }
+
+    function DecrementStages() {
+        if(this.ship_punishment_stage > 0) {
+            ship_punishment_stage--;
+        }
+
+        if(this.aircraft_punishment_stage > 0) {
+            aircraft_punishment_stage--;
+        }
+    }
+
+    function GetRoughYear() 
+    {
+        local new_page = GSStoryPage.New(GSCompany.COMPANY_INVALID, "");
+        local calendar_date = GSStoryPage.GetDate(new_page);
+        GSStoryPage.Remove(new_page);
+        return GSDate.GetYear(calendar_date) - 30;
+    }
+
+    function GetAircraftObjection()
+    {
+        local rough_year = GetRoughYear();
+
+        if(rough_year < 1850) {
+            return GSText(GSText.STR_AIRCRAFT_OBJECT_1850);
+        }
+
+        if(rough_year < 1900) {
+            return GSText(GSText.STR_AIRCRAFT_OBJECT_1900);
+        }
+
+        if(rough_year < 1920) {
+            return GSText(GSText.STR_AIRCRAFT_OBJECT_1920);
+        }
+        
+        if(rough_year < 1960) {
+            return GSText(GSText.STR_AIRCRAFT_OBJECT_1960);
+        }
+
+        if(rough_year < 1990) {
+            return GSText(GSText.STR_AIRCRAFT_OBJECT_1990);
+        }
+
+        return GSText(GSText.STR_AIRCRAFT_OBJECT_2010);
+    }
+
+
+    function GetShipObjection()
+    {
+        local rough_year = GetRoughYear();
+
+        if(rough_year < 1870) {
+            return GSText(GSText.STR_SHIP_OBJECT_1870);
+        }
+
+        if(rough_year < 1920) {
+            return GSText(GSText.STR_SHIP_OBJECT_1920);
+        }
+
+        if(rough_year < 1950) {
+            return GSText(GSText.STR_SHIP_OBJECT_1950);
+        }
+        
+        if(rough_year < 1980) {
+            return GSText(GSText.STR_SHIP_OBJECT_1980);
+        }
+
+        return GSText(GSText.STR_SHIP_OBJECT_2010);
+    }
+
+    function GroundVehicles(vehicle_type, message, id_base)
+    {
+        local mode = GSCompanyMode(id);
+        local all_grounded = true;
+        local total = 0;
+        local in_depot = 0;
+
+        local vehicle_list = GSVehicleList();
+        vehicle_list.Valuate(GSVehicle.GetVehicleType);
+        vehicle_list.KeepValue(vehicle_type);
+
+        foreach(vehicle, _ in vehicle_list) {
+            total++;
+            if(!GSVehicle.IsStoppedInDepot(vehicle)) {
+                GSVehicle.SendVehicleToDepot(vehicle);
+                all_grounded = false;
+            } else {
+                in_depot++;
+            }
+        }
+
+        mode = null;
+
+
+        if(!all_grounded) {
+            GSGoal.CloseQuestion(id_base + this.id);
+            GSGoal.Question(id_base + this.id, this.id, GSText(message, in_depot, total), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+        }
+
+        return all_grounded;
+    }
+
+    function ApplyShipFine(news_string, story_string)
+    {
+        local fine_stage = ((this.ship_punishment_stage - 18) / 12) + 1;
+        local fine_amount = (this.vehicle_profit[GSVehicle.VT_WATER] / 10) * fine_stage;
+        GSCompany.ChangeBankBalance(this.id, -fine_amount, GSCompany.EXPENSES_SHIP_RUN, GSMap.TILE_INVALID);
+
+        ShowCompanyNews(GSText(news_string, 
+            this.id, 
+            fine_amount, 
+            GetShipObjection()));
+        
+        GSStoryPage.NewElement(
+                this.current_story_page, 
+                GSStoryPage.SPET_TEXT, 
+                0, 
+                GSText(story_string, fine_amount));
+    }
+
+    function ApplyShipPunishment()
+    {
+        switch(this.ship_punishment_stage) {
+            case 3:
+                // early warning message
+                GSGoal.Question(0, this.id, GSText(GSText.STR_SHIP_EARLY_WARNING), GSGoal.QT_INFORMATION, GSGoal.BUTTON_OK);
+                break;
+            case 9:
+                // late warning message
+                GSGoal.Question(0, this.id, GSText(GSText.STR_SHIP_LATE_WARNING), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+                break;
+            case 18: case 30: case 42: case 54: case 66:
+            case 78: case 90: case 102: case 114: case 126:
+                // escalating fines
+                ApplyShipFine(GSText.STR_SHIP_FINE, GSText.STR_SHIP_STORY_FINED);
+                break;
+            case 48: case 96:
+                GSGoal.Question(0, this.id, GSText(GSText.STR_SHIP_URGENT_WARNING, GSController.GetSetting("max_ship_income")), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+                break;
+            case 120:
+                // ship ground warning
+                GSGoal.Question(0, this.id, GSText(GSText.STR_SHIP_GROUND_WARNING), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+                break;
+            case 138:
+                ApplyShipFine(GSText.STR_SHIP_FINE, GSText.STR_SHIP_STORY_FINED);
+
+                // announce ship grounding
+                ShowCompanyNews(GSText(GSText.STR_SHIP_GROUNDED, this.id));
+                
+                GSStoryPage.NewElement(
+                        this.current_story_page, 
+                        GSStoryPage.SPET_TEXT, 
+                        0, 
+                        GSText(GSText.STR_SHIP_STORY_GROUNDED));
+
+                break;
+        }
+
+        if(this.ship_punishment_stage >= 138) {
+            local all_grounded = GroundVehicles(GSVehicle.VT_WATER, GSText.STR_SHIP_ALERT_GROUNDED, 1024);
+
+            if(!all_grounded && this.ship_punishment_stage >= 150 && this.ship_punishment_stage % 3 == 0) {
+                GSGoal.Question(0, this.id, GSText(GSText.STR_SHIP_FINAL_WARNING), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+            }
+
+            if(!all_grounded && this.ship_punishment_stage >= 162 && this.ship_punishment_stage % 2 == 0) {
+                ApplyShipFine(GSText.STR_SHIP_GROUND_FINE, GSText.STR_SHIP_STORY_GROUND_FINED);
+            }
+        }
+    }
+
+    function ApplyAircraftFine(news_string, story_string)
+    {
+        local fine_stage = ((this.aircraft_punishment_stage - 18) / 12) + 1;
+        local fine_amount = (this.vehicle_profit[GSVehicle.VT_AIR] / 10) * fine_stage;
+        GSCompany.ChangeBankBalance(this.id, -fine_amount, GSCompany.EXPENSES_AIRCRAFT_RUN, GSMap.TILE_INVALID);
+
+        ShowCompanyNews(GSText(news_string, 
+            this.id, 
+            fine_amount, 
+            GetAircraftObjection()));
+        
+        GSStoryPage.NewElement(
+                this.current_story_page, 
+                GSStoryPage.SPET_TEXT, 
+                0, 
+                GSText(story_string, fine_amount));
+    }
+
+    function ApplyAircraftPunishment()
+    {
+        switch(this.aircraft_punishment_stage) {
+            case 3:
+                // early warning message
+                GSGoal.Question(0, this.id, GSText(GSText.STR_AIRCRAFT_EARLY_WARNING), GSGoal.QT_INFORMATION, GSGoal.BUTTON_OK);
+                break;
+            case 9:
+                // late warning message
+                GSGoal.Question(0, this.id, GSText(GSText.STR_AIRCRAFT_LATE_WARNING), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+                break;
+            case 18: case 30: case 42: case 54: case 66:
+            case 78: case 90: case 102: case 114: case 126:
+                // escalating fines
+                ApplyAircraftFine(GSText.STR_AIRCRAFT_FINE, GSText.STR_AIRCRAFT_STORY_FINED);
+                break;
+            case 48: case 96:
+                GSGoal.Question(0, this.id, GSText(GSText.STR_AIRCRAFT_URGENT_WARNING, GSController.GetSetting("max_aircraft_income")), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+                break;
+            case 120:
+                // ship ground warning
+                GSGoal.Question(0, this.id, GSText(GSText.STR_AIRCRAFT_GROUND_WARNING), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+                break;
+            case 138:
+                ApplyAircraftFine(GSText.STR_AIRCRAFT_FINE, GSText.STR_AIRCRAFT_STORY_FINED);
+
+                // announce ship grounding
+                ShowCompanyNews(GSText(GSText.STR_AIRCRAFT_GROUNDED, this.id));
+                
+                GSStoryPage.NewElement(
+                        this.current_story_page, 
+                        GSStoryPage.SPET_TEXT, 
+                        0, 
+                        GSText(GSText.STR_AIRCRAFT_STORY_GROUNDED));
+
+                break;
+        }
+
+        if(this.aircraft_punishment_stage >= 138) {
+            local all_grounded = GroundVehicles(GSVehicle.VT_AIR, GSText.STR_AIRCRAFT_ALERT_GROUNDED, 2048);
+
+            if(!all_grounded && this.aircraft_punishment_stage >= 150 && this.aircraft_punishment_stage % 3 == 0) {
+                GSGoal.Question(0, this.id, GSText(GSText.STR_AIRCRAFT_FINAL_WARNING), GSGoal.QT_WARNING, GSGoal.BUTTON_OK);
+            }
+
+            if(!all_grounded && this.aircraft_punishment_stage >= 162 && this.aircraft_punishment_stage % 2 == 0) {
+                ApplyAircraftFine(GSText.STR_AIRCRAFT_GROUND_FINE, GSText.STR_AIRCRAFT_STORY_GROUND_FINED);
+            }
+        }
+    }
+
+    function ApplyTransportDiversity()
+    {
+        GetIncomeByTransportType()
+
+        // Profits ignored until the company is established
+        if(this.total_vehicle_profit < 100000) {
+            DecrementStages();
+            return;
+        }
+        
+        if(GSController.GetSetting("max_ship_income") < 100 && this.vehicle_profit[GSVehicle.VT_WATER] / (this.total_vehicle_profit / 100) > GSController.GetSetting("max_ship_income")) {
+            this.ship_punishment_stage++;
+            ApplyShipPunishment();
+        }
+        else if(this.ship_punishment_stage > 0) {
+            ship_punishment_stage--;
+        }
+
+        if(GSController.GetSetting("max_aircraft_income") < 100 && this.vehicle_profit[GSVehicle.VT_AIR] / (this.total_vehicle_profit / 100) > GSController.GetSetting("max_aircraft_income")) {
+            this.aircraft_punishment_stage++;
+            ApplyAircraftPunishment();
+        }
+        else if(this.aircraft_punishment_stage > 0) {
+            this.aircraft_punishment_stage--;
+        }
     }
 
     function ApplyTax()

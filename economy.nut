@@ -42,7 +42,13 @@ class Economy
                 if(!("dividend_rate" in company)) company.dividend_rate <- 0;
                 if(!("current_story_page" in company)) company.current_story_page <- null;
                 if(!("current_story_page_year" in company)) company.current_story_page_year <- null;
-                this.companies_list.append(Company(company.id, company.bank_bal, company.loan, company.dividend_rate, company.current_story_page, company.current_story_page_year));
+                if(!("ship_punishment_stage" in company)) company.ship_punishment_stage <- 0;
+                if(!("aircraft_punishment_stage" in company)) company.aircraft_punishment_stage <- 0;
+                this.companies_list.append(Company(
+                    company.id, company.bank_bal, company.loan, 
+                    company.dividend_rate, 
+                    company.current_story_page, company.current_story_page_year,
+                    company.ship_punishment_stage, company.aircraft_punishment_stage));
             }
 
         }
@@ -67,7 +73,8 @@ class Economy
     {
         if(GSCompany.ResolveCompanyID(id) != GSCompany.COMPANY_INVALID) {
             local mode = GSCompanyMode(id);
-            this.companies_list.append(Company(id, GSCompany.GetBankBalance(id),  GSCompany.GetLoanAmount(), 0, null, null));
+            this.companies_list.append(Company(id, GSCompany.GetBankBalance(id),  GSCompany.GetLoanAmount(), 0, null, null, 0, 0));
+            mode = null;
         }
     }
 
@@ -104,6 +111,8 @@ class Economy
             ProcessInfrastructureCosts();
         }
 
+        ProcessTransportDiversity();
+
         last_process_month = GSDate.GetMonth(GSDate.GetCurrentDate());
     }
 
@@ -111,6 +120,13 @@ class Economy
     {
         foreach(company in this.companies_list) {
             company.ApplyInfrastructureCost();
+        }
+    }
+
+    function ProcessTransportDiversity()
+    {
+        foreach(company in this.companies_list) {
+            company.ApplyTransportDiversity();
         }
     }
 
@@ -237,6 +253,7 @@ class Economy
 
     function Process()
     {
+        ProcessMonthly();
         ProcessAnnual();
     }
 }

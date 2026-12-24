@@ -28,3 +28,38 @@ STR_PAY_DIVIDEND :{}{}Pay larger shareholder dividends to make this city grow
 STR_HISTORY :{DKGREEN}Tax year {NUM} ->{BLACK} Tax paid: {GOLD}{CURRENCY_LONG}{BLACK} / Dividend paid: {GOLD}{CURRENCY_LONG}{BLACK} ({ORANGE}{NUM}%{BLACK})
 STR_HISTORY_ALT :{DKGREEN}Tax period {NUM} ->{BLACK} Tax paid: {GOLD}{CURRENCY_LONG}{BLACK} / Dividend paid: {GOLD}{CURRENCY_LONG}{BLACK} ({ORANGE}{NUM}%{BLACK})
 STR_HISTORICAL_FINANCES :{SILVER}Company Finances {NUM}-{NUM}
+STR_SHIP_EARLY_WARNING :Our government liaison is concerned about growing public opposition to ship traffic. We should diversify into other transport methods.
+STR_SHIP_LATE_WARNING :Public opposition to ship traffic has continued to grow. Legislation is being drafted to fine companies who derive too much of their profit from ships!
+STR_SHIP_URGENT_WARNING :Our government liaison advises us that public opinion on ship traffic is unlikely to change. It's best we reduce ships to less than {RED}{NUM}%{BLACK}  of our total vehicle profit to avoid further punishment.
+STR_SHIP_FINAL_WARNING :Our attempts to circumvent the ship grounding have been noticed. We'd better stop before we get fined into bankruptcy.
+STR_SHIP_FINE :{COMPANY} fined {CURRENCY_LONG} for "excessive" ship profits as public object to {STRING}.
+STR_SHIP_GROUND_FINE :{COMPANY} fined {CURRENCY_LONG} for violation of ship grounding order as public continue to object to {STRING}.
+STR_SHIP_GROUND_WARNING :Our government liaison is hearing rumours that our ship fleet will be grounded. We need to diversify urgently.
+STR_SHIP_GROUNDED :{COMPANY} ship fleet grounded due to "prolonged flagrant violation of regulations on ship profits"!
+STR_SHIP_OBJECT_1870 :epidemics of plague and scurvy
+STR_SHIP_OBJECT_1920 :poor maritime safety and insufficient lifeboats
+STR_SHIP_OBJECT_1950 :danger of potential submarine attack
+STR_SHIP_OBJECT_1980 :spate of catastrophic oil spills
+STR_SHIP_OBJECT_2010 :reckless pollution of oceans and waterways
+STR_SHIP_STORY_FINED :{RED}Fined {GOLD}{CURRENCY_LONG}{RED} for excessive ship profits{BLACK}
+STR_SHIP_STORY_GROUND_FINED :{RED}Fined {GOLD}{CURRENCY_LONG}{RED} for violation of ship grounding order{BLACK}
+STR_SHIP_STORY_GROUNDED :{RED}Ship fleet grounded for excessive profits{BLACK}
+STR_SHIP_ALERT_GROUNDED :Our ships are being grounded!{}{}({NUM} / {NUM} currently in depot)
+STR_AIRCRAFT_EARLY_WARNING :Our government liaison is concerned about growing public opposition to air travel. We should diversify into other transport methods.
+STR_AIRCRAFT_LATE_WARNING :Public opposition to air travel has continued to grow. Legislation is being drafted to fine companies who derive too much of their profit from aircraft!
+STR_AIRCRAFT_URGENT_WARNING :Our government liaison advises us that public opinion on air travel is unlikely to change. It's best we reduce aircraft to less than {RED}{NUM}%{BLACK}  of our total vehicle profit to avoid further punishment.
+STR_AIRCRAFT_FINAL_WARNING :Our attempts to circumvent the aircraft grounding have been noticed. We'd better stop before we get fined into bankruptcy.
+STR_AIRCRAFT_FINE :{COMPANY} fined {CURRENCY_LONG} for "excessive" aircraft profits as public object to {STRING}.
+STR_AIRCRAFT_GROUND_FINE :{COMPANY} fined {CURRENCY_LONG} for violation of aircraft grounding order as public continue to object to {STRING}.
+STR_AIRCRAFT_GROUND_WARNING :Our government liaison is hearing rumours that our aircraft fleet will be grounded. We need to diversify urgently.
+STR_AIRCRAFT_GROUNDED :{COMPANY} aircraft fleet grounded due to "prolonged flagrant violation of regulations on aircraft profits"!
+STR_AIRCRAFT_OBJECT_1850 :interference in the domain of gods
+STR_AIRCRAFT_OBJECT_1900 :risks of suffocation from speed and thin air 
+STR_AIRCRAFT_OBJECT_1920 :flimsy and dangerous flying machines
+STR_AIRCRAFT_OBJECT_1960 :safety record of aviation
+STR_AIRCRAFT_OBJECT_1990 :noise of aircraft flying over towns and countryside
+STR_AIRCRAFT_OBJECT_2010 :carbon emissions of air transport
+STR_AIRCRAFT_STORY_FINED :{RED}Fined {GOLD}{CURRENCY_LONG}{RED} for excessive aircraft profits{BLACK}
+STR_AIRCRAFT_STORY_GROUND_FINED :{RED}Fined {GOLD}{CURRENCY_LONG}{RED} for violation of aircraft grounding order{BLACK}
+STR_AIRCRAFT_STORY_GROUNDED :{RED}Aircraft fleet grounded for excessive profits{BLACK}
+STR_AIRCRAFT_ALERT_GROUNDED :Our aircraft are being grounded!{}{}({NUM} / {NUM} currently in hangar)

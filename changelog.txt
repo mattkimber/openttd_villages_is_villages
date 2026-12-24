@@ -1,3 +1,7 @@
+v30:
+
+- Introduce options to punish excessive ship/aircraft use
+
 v29:
 
 - Better fix for ECS multiple cargo issue

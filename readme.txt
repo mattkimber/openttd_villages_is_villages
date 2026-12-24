@@ -185,6 +185,16 @@ game script, this has a high risk of breaking or not working as expected.
 Note that dividend calculations will still use economic quarters, so you
 may need to adjust this setting for divdends to be taken as expected.
 
+== Vehicle profit limits ==
+
+Exploiting the infinite capacity of ships or the minimal infrastructure
+needs of aircraft makes games dull, but it's hard to avoid the temptation.
+
+When these values are set to less than 100%, the profit from each vehicle
+type will be checked against total vehicle profit, and if it is higher
+than the threshold a sequence of cascading punishments will be started,
+beginning with small fines and ending with the entire fleet being grounded.
+
 == Large Maps ==
 
 If you have over 2000 towns on your map, it can take more than a month
