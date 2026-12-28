@@ -588,10 +588,10 @@ class Company
 
         foreach(station_id, stage in this.station_punishment_stage) {
             // Safety guard for station ID reuse
-            if(!GSStation.IsValidStation(station_id) && GSStation.GetOwner(station_id) != this.id) {
-                GSLog.Info("clearing invalid station assignment: " + station_id);
+            if(!GSStation.IsValidStation(station_id) || GSStation.GetOwner(station_id) != this.id) {
+                GSLog.Info("clearing invalid station assignment: " + station_id + " (" + GSStation.GetName(station_id) +")");
                 invalid_station_assignments[station_id] <- true;
-                return
+                continue
             }
 
             if(stage == 2) {

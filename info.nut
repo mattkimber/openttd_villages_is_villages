@@ -1,4 +1,4 @@
-SELF_VERSION <- 33;
+SELF_VERSION <- 34;
 SELF_DATE <- "2026-12-28";
 
 class VillagesIsVillages extends GSInfo {
