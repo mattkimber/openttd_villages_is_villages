@@ -138,6 +138,13 @@ class StationChecker {
         centroids["train_functional"] = GetCentroid(GSStation.STATION_TRAIN, true);
         centroids["overall"] = GetCentroid(GSStation.STATION_ANY, true);
 
+        if(centroids["overall"].total < 8 &&
+            abs(centroids["overall"].max_x - centroids["overall"].min_x) < 4 &&
+            abs(centroids["overall"].max_y - centroids["overall"].min_y) < 4) {
+            // ignore small stations with small bounding boxes
+            return false;
+        }
+
         if(is_small_train_only_dock && (
             centroids["train_functional"].total == 0 || 
             centroids[GSStation.STATION_DOCK].total == 0 ||

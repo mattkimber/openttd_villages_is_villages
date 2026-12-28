@@ -584,7 +584,16 @@ class Company
 
     function ProcessStationPunishments()
     {
+        local invalid_station_assignments = {};
+
         foreach(station_id, stage in this.station_punishment_stage) {
+            // Safety guard for station ID reuse
+            if(!GSStation.IsValidStation(station_id) && GSStation.GetOwner(station_id) != this.id) {
+                GSLog.Info("clearing invalid station assignment: " + station_id);
+                invalid_station_assignments[station_id] <- true;
+                return
+            }
+
             if(stage == 2) {
                 GSGoal.CloseQuestion(4096 + station_id);
                 GSGoal.Question(4096 + station_id, this.id, GSText(GSText.STR_STATION_SPREAD_WARNING_1, station_id), GSGoal.QT_INFORMATION, GSGoal.BUTTON_GO | GSGoal.BUTTON_IGNORE);
@@ -643,6 +652,10 @@ class Company
                     }
                 }
             }
+        }
+
+        foreach(station_id, _ in invalid_station_assignments) {
+            delete this.station_punishment_stage[station_id];
         }
     }
 

@@ -1,3 +1,11 @@
+v33:
+
+- Bugfix for reused ID from punished station
+
+v32:
+
+- Introduce options to penalise station walking exploits
+
 v30:
 
 - Introduce options to punish excessive ship/aircraft use
