@@ -75,7 +75,7 @@ class Economy
     {
         if(GSCompany.ResolveCompanyID(id) != GSCompany.COMPANY_INVALID) {
             local mode = GSCompanyMode(id);
-            this.companies_list.append(Company(id, GSCompany.GetBankBalance(id),  GSCompany.GetLoanAmount(), 0, null, null, 0, 0));
+            this.companies_list.append(Company(id, GSCompany.GetBankBalance(id),  GSCompany.GetLoanAmount(), 0, null, null, 0, 0, {}));
             mode = null;
         }
     }
