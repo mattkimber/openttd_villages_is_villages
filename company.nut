@@ -20,8 +20,14 @@ class Company
     ship_punishment_stage = 0;
     aircraft_punishment_stage = 0;
 
+    station_list = null;
+    station_punishment_stage = null;
+    current_processed_station = 0;
+
+    last_station_check_complete_tick = -32768; 
+
     constructor(id, bank_bal, loan, dividend_rate, current_story_page, current_story_page_year,
-                    ship_punishment_stage, aircraft_punishment_stage)
+                    ship_punishment_stage, aircraft_punishment_stage, station_punishment_stage)
     {
         this.bank_bal_last_year = bank_bal;
         this.loan_last_year = loan;
@@ -31,6 +37,8 @@ class Company
         this.current_story_page_year = current_story_page_year;
         this.ship_punishment_stage = ship_punishment_stage;
         this.aircraft_punishment_stage = aircraft_punishment_stage;
+        this.station_list = [];
+        this.station_punishment_stage = station_punishment_stage;
 
         this.vehicle_profit = {
             [GSVehicle.VT_RAIL] = 0,
@@ -50,7 +58,8 @@ class Company
             current_story_page = this.current_story_page,
             current_story_page_year = this.current_story_page_year,
             ship_punishment_stage = this.ship_punishment_stage,
-            aircraft_punishment_stage = this.aircraft_punishment_stage
+            aircraft_punishment_stage = this.aircraft_punishment_stage,
+            station_punishment_stage = this.station_punishment_stage
         };
     }
 
@@ -506,7 +515,6 @@ class Company
                 GSText(GSText.STR_HISTORICAL_FINANCES,this.current_story_page_year,this.current_story_page_year+9));
         }
 
-
         if(GSController.GetSetting("attempt_to_get_real_economy_year")) {
             GSStoryPage.NewElement(
                 this.current_story_page, 
@@ -519,6 +527,165 @@ class Company
                 GSStoryPage.SPET_TEXT, 
                 0, 
                 GSText(GSText.STR_HISTORY_ALT, tax_year - 1, this.last_tax_bill, this.last_dividend_bill, this.last_dividend_rate ));
+        }
+    }
+
+    function SendStationVehiclesToDepot(station_id, send_all)
+    {
+        local sent = 0;
+        local mode = GSCompanyMode(id);
+        foreach(vehicle, _ in GSVehicleList_Station(station_id)) {
+            if (send_all || GSBase.RandRange(2) == 0) {
+                GSVehicle.SendVehicleToDepot(vehicle);
+                sent++;
+            }
+        }
+
+        return sent;
+    }
+
+    function RandomValuator(item)
+    {
+        return GSBase.Rand();
+    }
+
+    function CloseStationAirport(station_id)
+    {
+        if (GSStation.HasStationType(station_id, GSStation.STATION_AIRPORT) && !GSStation.IsAirportClosed(station_id)) {
+            GSStation.OpenCloseAirport(station_id);
+        }
+    }
+
+    function DestroyStationTiles(station_id, num_tiles)
+    {
+        local mode = GSCompanyMode(this.id);
+
+        CloseStationAirport(station_id);
+
+        local candidates = GSTileList_StationType(station_id, 
+            GSStation.STATION_TRUCK_STOP | GSStation.STATION_BUS_STOP | GSStation.STATION_DOCK );
+        
+        local destroyed = 0;
+        candidates.Valuate(RandomValuator);
+        candidates.Sort(GSList.SORT_BY_VALUE, GSList.SORT_ASCENDING);
+        foreach(tile, _ in candidates) {
+
+            if(GSTile.DemolishTile(tile)) {
+                destroyed++;
+            }
+
+            if (destroyed >= num_tiles) {
+                return destroyed;
+            }
+        }
+
+        return destroyed;
+    }
+
+    function ProcessStationPunishments()
+    {
+        foreach(station_id, stage in this.station_punishment_stage) {
+            if(stage == 2) {
+                GSGoal.CloseQuestion(4096 + station_id);
+                GSGoal.Question(4096 + station_id, this.id, GSText(GSText.STR_STATION_SPREAD_WARNING_1, station_id), GSGoal.QT_INFORMATION, GSGoal.BUTTON_GO | GSGoal.BUTTON_IGNORE);
+            } 
+
+            if(stage == 4) {
+                GSGoal.CloseQuestion(4096 + station_id);
+                GSGoal.Question(4096 + station_id, this.id, GSText(GSText.STR_STATION_SPREAD_WARNING_2, station_id), GSGoal.QT_WARNING, GSGoal.BUTTON_GO | GSGoal.BUTTON_IGNORE);
+            }
+
+            if(stage >= 6 && stage <= 10 && GSBase.RandRange(2) == 0) {
+                GSNews.Create(GSNews.NT_GENERAL, 
+                    GSText(GSText.STR_STATION_SPREAD_PROTEST_1, station_id, this.id), 
+                    GSCompany.COMPANY_INVALID, 
+                    GSNews.NR_STATION, station_id);
+            }
+
+            if(stage >= 6 && stage % 12 == 6) {
+                GSGoal.CloseQuestion(4096 + station_id);
+                GSGoal.Question(4096 + station_id, this.id, GSText(GSText.STR_STATION_SPREAD_WARNING_3, station_id), GSGoal.QT_WARNING, GSGoal.BUTTON_GO | GSGoal.BUTTON_IGNORE);
+            }
+
+            if(stage >= 12 && GSBase.RandRange(4) == 0) {
+                if (SendStationVehiclesToDepot(station_id, false) > 0) {
+                    GSNews.Create(GSNews.NT_GENERAL, 
+                        GSText(GSText.STR_STATION_SPREAD_PROTEST_2A, station_id, this.id), 
+                        GSCompany.COMPANY_INVALID, 
+                        GSNews.NR_STATION, station_id);
+                } else {
+                    GSNews.Create(GSNews.NT_GENERAL, 
+                        GSText(GSText.STR_STATION_SPREAD_PROTEST_2B, station_id, this.id), 
+                        GSCompany.COMPANY_INVALID, 
+                        GSNews.NR_STATION, station_id);
+                }
+            } else if(stage >= 24 && GSBase.RandRange(12) == 0) {
+                SendStationVehiclesToDepot(station_id, true);
+
+                local destroyed = DestroyStationTiles(station_id, (stage / 24));
+                if (destroyed == 0) {
+                    GSNews.Create(GSNews.NT_GENERAL, 
+                        GSText(GSText.STR_STATION_SPREAD_PROTEST_3A, station_id, GSBase.RandRange(5) + 1), 
+                        GSCompany.COMPANY_INVALID, 
+                        GSNews.NR_STATION, station_id);
+                } else {
+                    GSNews.Create(GSNews.NT_GENERAL, 
+                        GSText(GSText.STR_STATION_SPREAD_PROTEST_3B, station_id, GSBase.RandRange(15*destroyed) + 1), 
+                        GSCompany.COMPANY_INVALID, 
+                        GSNews.NR_STATION, station_id);
+
+                    if(this.current_story_page != null) {
+                        GSStoryPage.NewElement(
+                            this.current_story_page, 
+                            GSStoryPage.SPET_TEXT, 
+                            0, 
+                            GSText(GSText.STR_STORY_PROTEST_DESTRUCTION, destroyed, station_id));
+                    }
+                }
+            }
+        }
+    }
+
+    function ProcessNextStation()
+    {
+        if(this.station_list.len() == 0) {
+
+            // check approx every 20 days
+            if(GSController.GetTick() - this.last_station_check_complete_tick < 1480) {
+                return;
+            }
+
+            local mode = GSCompanyMode(this.id);
+            foreach(station, _ in GSStationList(GSStation.STATION_ANY)) {
+                station_list.append(station);
+            }
+            mode = null;
+
+            return;
+        }
+        
+        local station_id = station_list[this.current_processed_station];
+        local checker = StationChecker(station_id);
+        local has_violation = checker.CheckStation();
+
+        if(has_violation) {
+            if(station_id in this.station_punishment_stage) {
+                this.station_punishment_stage[station_id]++;
+            } else {
+                this.station_punishment_stage[station_id] <- (1 - GSBase.RandRange(12));
+            }
+        } else if(station_id in station_punishment_stage) {
+            delete this.station_punishment_stage[station_id];
+        }
+        
+        this.current_processed_station++;
+        if(this.current_processed_station >= this.station_list.len()) {
+            this.current_processed_station = 0;
+            this.station_list = [];
+            this.last_station_check_complete_tick = GSController.GetTick();
+
+            ProcessStationPunishments();
+            return;
         }
     }
 

@@ -195,6 +195,24 @@ type will be checked against total vehicle profit, and if it is higher
 than the threshold a sequence of cascading punishments will be started,
 beginning with small fines and ending with the entire fleet being grounded.
 
+== Station Layout Restrictions ==
+
+Avoid station-walking, unrealistic layouts and other exploits with these
+settings for enforcing station layout constraints.
+
+Density requires a given % of tiles within the overall footprint of the
+station to be populated, avoiding sprawling stations with large gaps
+between elements.
+
+Distance between components ensures the centre of each collection of
+smaller components (road stops, docks, etc.) is within the selected
+distance of the bounding box of the airport or rail station, preventing
+excessive "walking" of stations into town centres.
+
+Stations which violate these rules will receive warnings and then escalating
+protests, up to vehicles being redirected to depots, airports being closed
+and smaller stops being destroyed by protesters.
+
 == Large Maps ==
 
 If you have over 2000 towns on your map, it can take more than a month

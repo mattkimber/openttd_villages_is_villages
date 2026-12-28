@@ -7,6 +7,7 @@ require("cargo.nut");
 require("economy.nut");
 require("company.nut");
 require("cargohelper.nut");
+require("station_checker.nut");
 
 class VillagesIsVillages extends GSController
 {
@@ -138,6 +139,17 @@ function VillagesIsVillages::Start()
         {
           local companyEvent = GSEventCompanyBankrupt.Convert(event);
           this.economy.RemoveCompanyIfExists(companyEvent.GetCompanyID());
+        }
+
+        if(event.GetEventType() == GSEvent.ET_GOAL_QUESTION_ANSWER) {
+          local answerEvent = GSEventGoalQuestionAnswer.Convert(event);
+          local uniqueId = answerEvent.GetUniqueID();
+          if(uniqueId >= 4096) {
+            local station_id = uniqueId - 4096;
+            if(answerEvent.GetButton() == GSGoal.BUTTON_GO) {
+              GSViewport.ScrollTo(GSStation.GetLocation(station_id));
+            }
+          }
         }
       }
     }

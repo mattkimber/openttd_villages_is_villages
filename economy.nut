@@ -44,11 +44,13 @@ class Economy
                 if(!("current_story_page_year" in company)) company.current_story_page_year <- null;
                 if(!("ship_punishment_stage" in company)) company.ship_punishment_stage <- 0;
                 if(!("aircraft_punishment_stage" in company)) company.aircraft_punishment_stage <- 0;
+                if(!("station_punishment_stage" in company)) company.station_punishment_stage <- {};
                 this.companies_list.append(Company(
                     company.id, company.bank_bal, company.loan, 
                     company.dividend_rate, 
                     company.current_story_page, company.current_story_page_year,
-                    company.ship_punishment_stage, company.aircraft_punishment_stage));
+                    company.ship_punishment_stage, company.aircraft_punishment_stage,
+                    company.station_punishment_stage));
             }
 
         }
@@ -251,8 +253,16 @@ class Economy
         last_process_year = current_year;
     }
 
+    function ProcessTick()
+    {
+        foreach(company in this.companies_list) {
+            company.ProcessNextStation();
+        }
+    }
+
     function Process()
     {
+        ProcessTick();
         ProcessMonthly();
         ProcessAnnual();
     }

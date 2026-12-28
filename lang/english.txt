@@ -63,3 +63,12 @@ STR_AIRCRAFT_STORY_FINED :{RED}Fined {GOLD}{CURRENCY_LONG}{RED} for excessive ai
 STR_AIRCRAFT_STORY_GROUND_FINED :{RED}Fined {GOLD}{CURRENCY_LONG}{RED} for violation of aircraft grounding order{BLACK}
 STR_AIRCRAFT_STORY_GROUNDED :{RED}Aircraft fleet grounded for excessive profits{BLACK}
 STR_AIRCRAFT_ALERT_GROUNDED :Our aircraft are being grounded!{}{}({NUM} / {NUM} currently in hangar)
+STR_STATION_SPREAD_WARNING_1 :Station users are complaining about the layout of {STATION}.
+STR_STATION_SPREAD_WARNING_2 :Station users are still complaining about the layout of {STATION}. Redesign it so different parts are closer together.
+STR_STATION_SPREAD_WARNING_3 :Protests are being organised about the layout of {STATION}! We urgently need to redesign it.
+STR_STATION_SPREAD_PROTEST_1 :Peaceful protest at {STATION} over station layout. "How far does {COMPANY} expect us to walk?" ask protesters.
+STR_STATION_SPREAD_PROTEST_2A :Disruptive protest at {STATION} over station layout results in vehicles being diverted to depot for safety. Protesters demand {COMPANY} rebuild the station.
+STR_STATION_SPREAD_PROTEST_2B :Disruptive protest at {STATION} over station layout. Protesters demand {COMPANY} rebuild the station.
+STR_STATION_SPREAD_PROTEST_3A :Violent protest at {STATION} over station layout! {NUM} protesters arrested for attempted property destruction.
+STR_STATION_SPREAD_PROTEST_3B :Violent protest at {STATION} over station layout! {NUM} protesters arrested for property destruction.
+STR_STORY_PROTEST_DESTRUCTION :{RED}{NUM} tile(s) destroyed at {STATION} after protest.{BLACK}

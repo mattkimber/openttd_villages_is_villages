@@ -1,5 +1,5 @@
-SELF_VERSION <- 30;
-SELF_DATE <- "2026-12-24";
+SELF_VERSION <- 31;
+SELF_DATE <- "2026-12-28";
 
 class VillagesIsVillages extends GSInfo {
   function GetAuthor()	      { return "Timberwolf"; }
@@ -178,7 +178,7 @@ class VillagesIsVillages extends GSInfo {
     });    
     AddSetting({
       name = "manage_economy",
-      description = "Economic settings",
+      description = "Economic and game balance settings",
       easy_value = 0,
       medium_value = 0,
       hard_value = 0,
@@ -337,7 +337,43 @@ class VillagesIsVillages extends GSInfo {
       min_value = 5,
       max_value = 100,
       step_size = 5
-    });     
+    });
+    AddSetting({
+      name = "min_station_density",
+      description = "Minimum Station Density",
+      easy_value = 10,
+      medium_value = 25,
+      hard_value = 50,
+      custom_value = 50,
+      flags = CONFIG_INGAME,
+      min_value = 0,
+      max_value = 100,
+      step_size = 1
+    });
+    AddSetting({
+      name = "min_station_density_airport",
+      description = "Minimum Station Density (with airport)",
+      easy_value = 15,
+      medium_value = 40,
+      hard_value = 75,
+      custom_value = 75,
+      flags = CONFIG_INGAME,
+      min_value = 0,
+      max_value = 100,
+      step_size = 1
+    }); 
+    AddSetting({
+      name = "allowed_distance_between_station_components",
+      description = "Allowed distance between different components of the same station",
+      easy_value = 20,
+      medium_value = 10,
+      hard_value = 5,
+      custom_value = 5,
+      flags = CONFIG_INGAME,
+      min_value = 1,
+      max_value = 64,
+      step_size = 1
+    }); 
   }
 }
 
