@@ -1,5 +1,5 @@
-SELF_VERSION <- 34;
-SELF_DATE <- "2026-12-28";
+SELF_VERSION <- 36;
+SELF_DATE <- "2027-01-01";
 
 class VillagesIsVillages extends GSInfo {
   function GetAuthor()	      { return "Timberwolf"; }

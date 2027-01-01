@@ -24,6 +24,9 @@ class Company
     station_punishment_stage = null;
     current_processed_station = 0;
 
+    total_vehicles = 0;
+    num_vehicles = null;
+
     last_station_check_complete_tick = -32768; 
 
     constructor(id, bank_bal, loan, dividend_rate, current_story_page, current_story_page_year,
@@ -39,8 +42,16 @@ class Company
         this.aircraft_punishment_stage = aircraft_punishment_stage;
         this.station_list = [];
         this.station_punishment_stage = station_punishment_stage;
+        this.total_vehicles = 0;
 
         this.vehicle_profit = {
+            [GSVehicle.VT_RAIL] = 0,
+            [GSVehicle.VT_ROAD] = 0,
+            [GSVehicle.VT_WATER] = 0,
+            [GSVehicle.VT_AIR] = 0
+        };
+
+        this.num_vehicles = {
             [GSVehicle.VT_RAIL] = 0,
             [GSVehicle.VT_ROAD] = 0,
             [GSVehicle.VT_WATER] = 0,
@@ -120,6 +131,7 @@ class Company
         local mode = GSCompanyMode(id);
 
         this.total_vehicle_profit = 0;
+        this.total_vehicles = 0;
 
         foreach(vehicle_type in vehicle_types) {
             local vehicle_list = GSVehicleList();
@@ -129,12 +141,16 @@ class Company
             vehicle_list.Valuate(GSVehicle.GetProfitLastYear);
 
             this.vehicle_profit[vehicle_type] = 0;
+            this.num_vehicles[vehicle_type] = 0;
             foreach(item, value in vehicle_list) {
                 this.vehicle_profit[vehicle_type] += value;
+                this.num_vehicles[vehicle_type]++;
+                this.total_vehicles++;
             }
 
             this.total_vehicle_profit += this.vehicle_profit[vehicle_type];
         }
+
 
         mode = null;
         last_income_process_year = GSDate.GetYear(GSDate.GetCurrentDate());
@@ -384,7 +400,9 @@ class Company
         GetIncomeByTransportType()
 
         // Profits ignored until the company is established
-        if(this.total_vehicle_profit < 100000) {
+        if(this.total_vehicle_profit < 100000 || 
+            this.total_vehicles < 10 ||
+            (this.num_vehicles[GSVehicle.VT_AIR] < 5 && this.num_vehicles[GSVehicle.VT_WATER] < 5)) {
             DecrementStages();
             return;
         }

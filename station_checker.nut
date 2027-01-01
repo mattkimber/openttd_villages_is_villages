@@ -46,6 +46,16 @@ class StationChecker {
         local dist_x = min(abs(centroid.x - box.min_x), abs(centroid.x - box.max_x));
         local dist_y = min(abs(centroid.y - box.min_y), abs(centroid.y - box.max_y));
 
+        // allow for coordinates within the bounding box
+        if(centroid.x >= box.min_x && centroid.x <= box.max_x) {
+            dist_x = 0;
+        }
+
+        // allow for coordinates within the bounding box
+        if(centroid.y >= box.min_y && centroid.y <= box.max_y) {
+            dist_y = 0;
+        }
+
         //GSLog.Info("Centroid distance: " + dist_x + "/" + dist_y);
 
         local allowed_distance = GSController.GetSetting("allowed_distance_between_station_components")

@@ -1,3 +1,12 @@
+v36:
+
+- Fix road/dock stops entirely inside station bounding box being
+  counted as outside station
+
+v35:
+
+- Include number of vehicles in "is company established" check
+
 v34:
 
 - Bugfix for reused ID from punished station
